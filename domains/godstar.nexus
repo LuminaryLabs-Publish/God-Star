@@ -1,0 +1,52 @@
+{
+  "kind": "producer",
+  "id": "godstar",
+  "version": "1.0.0",
+  "inputs": {},
+  "outputs": {
+    "fighters": "object",
+    "arenas": "object",
+    "presentation": "object",
+    "matchmaking": "object",
+    "gameplay": "object"
+  },
+  "steps": [
+    {
+      "id": "fighters",
+      "use": "fighters",
+      "version": "1.0.0",
+      "bind": {}
+    },
+    {
+      "id": "arenas",
+      "use": "arenas",
+      "version": "1.0.0",
+      "bind": {}
+    },
+    {
+      "id": "presentation",
+      "use": "presentation",
+      "version": "1.0.0",
+      "bind": {}
+    },
+    {
+      "id": "matchmaking",
+      "use": "matchmaking",
+      "version": "1.0.0",
+      "bind": {}
+    },
+    {
+      "id": "gameplay",
+      "use": "gameplay",
+      "version": "1.0.0",
+      "bind": {}
+    }
+  ],
+  "publish": {
+    "fighters": "fighters.config",
+    "arenas": "arenas.config",
+    "presentation": "presentation.config",
+    "matchmaking": "matchmaking.config",
+    "gameplay": "gameplay.config"
+  }
+}

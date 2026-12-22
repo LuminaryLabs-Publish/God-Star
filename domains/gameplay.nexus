@@ -1,0 +1,44 @@
+{
+  "kind": "producer",
+  "id": "gameplay",
+  "version": "1.0.0",
+  "inputs": {},
+  "outputs": {
+    "config": "object"
+  },
+  "steps": [
+    {
+      "id": "apply",
+      "use": "load-gameplay",
+      "version": "1.0.0",
+      "bind": {}
+    }
+  ],
+  "publish": {
+    "config": "apply.config"
+  },
+  "config": {
+    "baseline": "GodStar-Simple.html",
+    "sourceSha256": "c829dce3e58365d5f45ec626cd70b592a450e0bccc619ef70514b645ecc4afd0",
+    "policy": "preserve",
+    "actions": [
+      "Jump",
+      "Attack",
+      "Special",
+      "Dodge"
+    ],
+    "roundsToWin": 2,
+    "physicsHz": 120,
+    "onlineInputHz": 60,
+    "keep": [
+      "local",
+      "computer",
+      "draft",
+      "contextual-actions",
+      "decrees",
+      "destructible-platforms",
+      "mouse-keyboard",
+      "controller"
+    ]
+  }
+}

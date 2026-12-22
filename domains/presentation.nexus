@@ -1,0 +1,39 @@
+{
+  "kind": "producer",
+  "id": "presentation",
+  "version": "1.0.0",
+  "inputs": {},
+  "outputs": {
+    "config": "object"
+  },
+  "steps": [
+    {
+      "id": "apply",
+      "use": "load-presentation",
+      "version": "1.0.0",
+      "bind": {}
+    }
+  ],
+  "publish": {
+    "config": "apply.config"
+  },
+  "config": {
+    "defaultArena": 1,
+    "revealMs": 1300,
+    "shadows": true,
+    "sparks": true,
+    "defaultLook": "pixel",
+    "maxDpr": 2,
+    "maxParticles": 44,
+    "hud": {
+      "maxSlots": 2,
+      "barWidth": 315,
+      "showRound": true
+    },
+    "colors": {
+      "ink": "#0a1022",
+      "paper": "#f7ebdb",
+      "line": "#8ba0ae"
+    }
+  }
+}

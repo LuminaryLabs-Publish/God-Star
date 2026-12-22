@@ -1,0 +1,127 @@
+{
+  "kind": "producer",
+  "id": "fighters",
+  "version": "1.0.0",
+  "inputs": {},
+  "outputs": {
+    "config": "object"
+  },
+  "steps": [
+    {
+      "id": "apply",
+      "use": "load-fighters",
+      "version": "1.0.0",
+      "bind": {}
+    }
+  ],
+  "publish": {
+    "config": "apply.config"
+  },
+  "config": {
+    "pixelSize": 6,
+    "body": [
+      "       KKKK        ",
+      "     KKHHAHKK      ",
+      "    KKHHAAHHKK     ",
+      "    KAAWWWWWAK     ",
+      "    KAHDDDDHAK     ",
+      "    KKAAHHAAKK     ",
+      "   KKHHPHHHHKKK    ",
+      "  KHHPHHHHHPPHHK   ",
+      " KPHPHHAAAHHPPHHK  ",
+      " KPHPHHDHDHHPPHAK  ",
+      " KPPKHHDHDHHKPPHK  ",
+      " KPDKKHHHHHKKHPHK  ",
+      "  KKKKPPPPPKKPKK   ",
+      "     KHHKHHK K     ",
+      "     KPPKPPK       ",
+      "     KHPKHPK       ",
+      "    KKHK KHHK      ",
+      "    KKKK KKKK      "
+    ],
+    "helmets": [
+      "Gold crest shield",
+      "Split crimson crown",
+      "Branch antlers",
+      "Heavy jaw visor",
+      "Sun-wing helm",
+      "Basalt horns",
+      "Tide crescent",
+      "Night hood",
+      "Tower shield crest",
+      "Void halo"
+    ],
+    "profiles": [
+      [
+        "#67f5f5",
+        "#5c83b8",
+        "#e5b76a",
+        0,
+        0
+      ],
+      [
+        "#ff577e",
+        "#76345f",
+        "#fb9283",
+        1,
+        1
+      ],
+      [
+        "#a7f684",
+        "#416945",
+        "#e8d18b",
+        2,
+        2
+      ],
+      [
+        "#cda8ff",
+        "#5e4b81",
+        "#d6bb9a",
+        3,
+        3
+      ],
+      [
+        "#ffe98f",
+        "#a7794d",
+        "#f9e2ab",
+        4,
+        4
+      ],
+      [
+        "#ff9050",
+        "#873c36",
+        "#ffd098",
+        5,
+        5
+      ],
+      [
+        "#55f6c6",
+        "#2c6876",
+        "#afd9be",
+        6,
+        6
+      ],
+      [
+        "#ff80d7",
+        "#593d77",
+        "#d6b9df",
+        7,
+        7
+      ],
+      [
+        "#ffc888",
+        "#7b6162",
+        "#ffd49d",
+        8,
+        8
+      ],
+      [
+        "#82aaff",
+        "#4b4b89",
+        "#cedbff",
+        9,
+        9
+      ]
+    ]
+  }
+}

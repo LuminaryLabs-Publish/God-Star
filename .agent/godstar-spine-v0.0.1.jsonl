@@ -1,0 +1,6 @@
+{"entry":"Start with the intended player outcome, protected baseline and verification boundaries; update this spine at meaningful review transitions."}
+{"project":"godstar","contextVersion":"0.0.1","intent":"Fighter-first layered pixel art, a side-on game and code-free matchmaking without changing combat."}
+{"id":"baseline","status":"verified","source":"tools/source/simple.nexus","sha256":"c829dce3e58365d5f45ec626cd70b592a450e0bccc619ef70514b645ecc4afd0","preserves":["four-action documented controls","movement and hit timing","local and CPU","best of three","decrees","destructible platforms","existing lockstep"]}
+{"id":"factory","status":"verified","source":"domains/godstar.nexus","engine":"2b3e3f85bf61306cba5ce73358c48ad7564c842c","result":"single playable index.html with five compiled provider configurations","runtime":"Canvas presentation and preserved Simple simulation"}
+{"id":"production","evidence":"VALIDATION.md","goal":"Build first, then run five review and reconciliation loops.","status":"sandbox-qualified"}
+{"id":"remote","status":"open","next":"Public queue/signaling hosting and separate-network verification require separate scope. The loopback relay is not production TURN and the static HTML stays locally playable."}

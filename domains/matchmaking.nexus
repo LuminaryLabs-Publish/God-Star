@@ -1,0 +1,38 @@
+{
+  "kind": "producer",
+  "id": "matchmaking",
+  "version": "1.0.0",
+  "inputs": {},
+  "outputs": {
+    "config": "object"
+  },
+  "steps": [
+    {
+      "id": "apply",
+      "use": "load-matchmaking",
+      "version": "1.0.0",
+      "bind": {}
+    }
+  ],
+  "publish": {
+    "config": "apply.config"
+  },
+  "config": {
+    "protocol": 4,
+    "rules": "simple-2026-12-c829dce3",
+    "queuePath": "/api/match",
+    "pollMs": 550,
+    "searchMs": 30000,
+    "connectMs": 10000,
+    "leaseMs": 4300,
+    "reserveMs": 12000,
+    "heartbeatMs": 1000,
+    "peerPath": "/signal",
+    "maxActive": 100,
+    "pairQueue": "duel-bo3",
+    "heartbeatGraceMs": 22000,
+    "fallbackMs": 3400,
+    "relayPath": "/duel-relay",
+    "relayBytes": 4096
+  }
+}

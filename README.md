@@ -1,1 +1,9 @@
-# God-Star
+# GodStar
+
+Open the checked-in `index.html` for solo or local versus. Gameplay, rendering, and the pinned PeerJS client are in one HTML file. The JSON Nexus producer domains are the build-time source for fighters, arenas, presentation, protected gameplay contract, and match configuration.
+
+**Sandbox online testing:** install the pinned dependencies in `tools/` and run `node tools/server.mjs`, then open the printed loopback address in two browsers. Choose **Find online match** in each. The sandbox attempts direct WebRTC first and falls back to its own same-origin relay. This is not a hosted public matchmaking service. Static pages still run offline and local play and explain when the queue isn't configured. Internet and TURN qualification need a separate staging service and test.
+
+**Rebuild:** the exact protected Simple input is packed under `tools/source/simple.nexus` (an optional external `GODSTAR_BASELINE` must have the exact same digest). Set `NEXUS_ENGINE` to an Engine checkout at `2b3e3f85bf61306cba5ce73358c48ad7564c842c`. Install `tools/` dependencies; set `GODSTAR_PEERJS` to the pinned dist file (or use the default adjacent tools workspace). Run `node tools/build.mjs`. The compiler verifies the baseline digest and uses the actual Nexus Factory to bind, run, and emit the configurations before embedding them. Gameplay still uses the pinned existing simulation. See the GodStar spine and validation evidence for scope and limits.
+
+**Verification:** see [five reconciliation loops](VALIDATION.md) and the [active GodStar spine](.agent/godstar-spine-v0.0.1.jsonl). Run `node --test tools/match-queue.test.mjs`. The browser check uses Playwright and a headless Chromium install, or `GODSTAR_BROWSER=/absolute/path/to/chromium`; pass loop number 1–5 to `node tools/sandbox-browser-check.cjs`. Screenshots and receipts go to the sibling build-evidence directory or `GODSTAR_ARTIFACTS`. Browser inputs are scripted and physical controllers are not certified by this test.

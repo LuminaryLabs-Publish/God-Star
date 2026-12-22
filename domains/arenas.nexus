@@ -1,0 +1,79 @@
+{
+  "kind": "producer",
+  "id": "arenas",
+  "version": "1.0.0",
+  "inputs": {},
+  "outputs": {
+    "config": "object"
+  },
+  "steps": [
+    {
+      "id": "apply",
+      "use": "load-arenas",
+      "version": "1.0.0",
+      "bind": {}
+    }
+  ],
+  "publish": {
+    "config": "apply.config"
+  },
+  "config": {
+    "world": [
+      1280,
+      720
+    ],
+    "layers": [
+      {
+        "key": "sun-court",
+        "night": "#372036",
+        "horizon": "#805248",
+        "mist": "#ebae79",
+        "far": "#573e4d",
+        "mid": "#332532",
+        "near": "#271a29",
+        "accent": "#ffd199",
+        "silhouette": "arcade",
+        "parallax": [
+          0,
+          0.14,
+          0.3,
+          0.55
+        ]
+      },
+      {
+        "key": "azure-spire",
+        "night": "#0c1329",
+        "horizon": "#213957",
+        "mist": "#65b9db",
+        "far": "#21304c",
+        "mid": "#10192e",
+        "near": "#101426",
+        "accent": "#9ce9fa",
+        "silhouette": "spire",
+        "parallax": [
+          0,
+          0.1,
+          0.27,
+          0.48
+        ]
+      },
+      {
+        "key": "blood-gate",
+        "night": "#210e1c",
+        "horizon": "#572138",
+        "mist": "#df6b60",
+        "far": "#4b2439",
+        "mid": "#301725",
+        "near": "#230f1b",
+        "accent": "#ff9178",
+        "silhouette": "gate",
+        "parallax": [
+          0,
+          0.13,
+          0.23,
+          0.52
+        ]
+      }
+    ]
+  }
+}
