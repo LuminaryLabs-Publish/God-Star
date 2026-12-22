@@ -21,3 +21,9 @@
 ## What is left
 
 The in-game queue is host-configured, not enabled by pushing a static site. The sandbox service binds loopback and is not a public deployment. Direct Internet play, TURN, mobile performance, physical-controller behavior, and broader human balance are separate checks. There is no claim that the art has passed external or roster-wide human review. The new render path uses authored pixel layers rendered via Canvas; WebGL is not required or included in this candidate.
+
+## Divine art pass
+
+The supplied Duels reference and the deployed Pixel look were opened side by side. The Duels fighter, equipment and weapon functions matched the retained Classic source. The new default draws that original art directly, adds restrained directional highlights, and restores the eclipse and sigil over three arena palettes. Attack arcs and burst rings read as effects without changing when moves hit. Classic and Pixel Layers remain selectable. The compact pass corrected the stretched eclipse and moved the portrait above the controls.
+
+The build used the same Nexus Engine pin and one HTML file. Chromium opened the standalone output, exercised all three style states, captured ten fighters across three arenas, checked a compact reduced-motion view and played a keyboard CPU duel. The 1,200-tick legacy trace matched actor stats, positions, tiles and scores, and the six queue unit tests passed. This pass did not add public matchmaking or qualify hardware performance.

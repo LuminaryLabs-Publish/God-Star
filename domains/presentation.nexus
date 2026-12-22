@@ -22,7 +22,7 @@
     "revealMs": 1300,
     "shadows": true,
     "sparks": true,
-    "defaultLook": "pixel",
+    "defaultLook": "divine",
     "maxDpr": 2,
     "maxParticles": 44,
     "hud": {
@@ -34,6 +34,24 @@
       "ink": "#0a1022",
       "paper": "#f7ebdb",
       "line": "#8ba0ae"
+    },
+    "divine": {
+      "looks": [
+        "divine",
+        "classic",
+        "pixel"
+      ],
+      "labels": {
+        "divine": "Divine",
+        "classic": "Classic",
+        "pixel": "Pixel layers"
+      },
+      "rim": 0.28,
+      "eclipseCenter": 0.31,
+      "skyWidth": 960,
+      "skyHeight": 540,
+      "sparkLimit": 24,
+      "murmur": 0.15
     }
   }
 }
