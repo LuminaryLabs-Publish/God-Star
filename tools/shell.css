@@ -55,3 +55,24 @@ main[data-view="home"] section,main[data-view="search"] section,main[data-view="
 .gs-live-options p{margin:4px 0 8px;color:#b6c1d8;font:12px system-ui}
 .gs-live-options>button{padding:7px 8px}
 @media(max-width:540px){.gs-live-options{top:auto;bottom:49px}}
+
+#gs-loading{position:fixed;z-index:80;inset:0;background:#03040b;color:#cabf9f;display:grid;place-content:center;gap:13px;text-align:center;opacity:1;transition:opacity .38s ease-out;font:14px system-ui}
+#gs-loading.reveal{opacity:0;pointer-events:none}
+#gs-loading button[hidden]{display:none}
+.gs-picker{background:none}
+.gs-carousel{display:flex;align-items:center;justify-content:center;gap:clamp(12px,4vw,44px);max-width:630px;margin:auto}
+.gs-carousel h2{color:var(--fighter,#fff0ce);font-size:clamp(24px,5.3vw,56px);font-weight:700;letter-spacing:.025em;margin:0;min-width:min(36vw,260px);white-space:nowrap}
+.gs-carousel .gs-arrow{width:48px;min-height:44px;margin:0;padding:0 8px;border:1px solid #ae98634f;background:#10152eae;color:#f4dfa0;font:32px/1 Georgia,serif}
+.gs-fight{font-weight:840;letter-spacing:.14em}
+.gs-actions{position:relative}
+.gs-actions .gs-fight{min-width:154px}
+.gs-actions>button:last-child{position:absolute;left:calc(100% + 10px);top:0;white-space:nowrap}
+.gs-selected>.gs-play-cue{margin-top:8px}
+@media(max-width:380px){.gs-actions .gs-fight{min-width:122px}.gs-carousel .gs-arrow{width:42px}.gs-actions>button:last-child{left:calc(100% + 6px)}}
+@media(prefers-reduced-motion:reduce){#gs-loading{transition:none}}
+
+/* One central action; the same icon opens either settings surface. */
+.gs-actions>button:last-child{position:static}
+.gs-settings-gear{position:fixed;right:max(13px,env(safe-area-inset-right));bottom:max(13px,env(safe-area-inset-bottom));z-index:21;display:grid;place-items:center;width:44px;min-width:44px;height:44px;padding:0;margin:0;color:#f5dfb0;background:#111a2ee8;border:1px solid #a398787b;border-radius:9px;pointer-events:auto}
+.gs-settings-gear:hover,.gs-settings-gear:focus-visible{background:#283653}
+.gs-tools{position:fixed;left:auto;right:max(13px,env(safe-area-inset-right));bottom:max(64px,calc(env(safe-area-inset-bottom) + 56px));transform:none}

@@ -65,7 +65,7 @@ function knight(x,y,s,id,pose='idle'){
    else if(pose==='attack')g.rotate(.10);
    if(pose==='crouch')g.scale(1.07,.79);
    // Original helm, weapon, sigils, articulated plates and animated cloth stay intact.
-   if(!gsReduced()){g.shadowColor=n.col;g.shadowBlur=mode==='fight'?4:12;}
+   if(!gsReduced()){g.shadowColor=n.col;g.shadowBlur=GS.bake?(GS.bake==='main'?5:1):mode==='fight'?3:8;}
    knightClassic(0,0,1,id);
    g.shadowBlur=0;
    const a=GS.cfg.presentation.divine.rim;
@@ -162,6 +162,7 @@ function gsDivineBackdrop(w,h){
   const haze=k.createLinearGradient(0,H*.55,0,H);
   haze.addColorStop(0,d.near+'00');haze.addColorStop(.55,d.near+'18');haze.addColorStop(1,'#0a071c');
   k.fillStyle=haze;k.fillRect(0,H*.55,W,H*.45);
+  if(GS.warm?.arenaLights?.[idx]){k.globalCompositeOperation='source-over';k.drawImage(GS.warm.arenaLights[idx],0,0,W,H);}
   GS.sky.set(key,a);
  }
  g.drawImage(GS.sky.get(key),0,0,w,h);
@@ -207,6 +208,7 @@ function gsPlatforms(current=tiles){
 function gsContact(p){
  let surface=tiles.filter(z=>z.down<=0&&p.x>=z.a[0]&&p.x<=z.a[1]&&z.a[2]>=p.y-1&&z.a[2]-p.y<110).sort((a,b)=>a.a[2]-b.a[2])[0];
  if(!surface)return;const y=surface.a[2],h=Math.max(0,y-p.y);
+ if(h<32)gsGroundGlow(spec(p).id,p.x,y+2,87,23,.43*(1-h/32));
  g.save();g.globalAlpha=.41*(1-h/125);g.fillStyle='#070b14';g.beginPath();g.ellipse(p.x,y+2,18+h*.13,4+h*.014,0,0,T);g.fill();g.restore();
 }
 function gsHud(){
@@ -228,7 +230,7 @@ function gsLoadPrefs(){
  if(GS.prefs)return;
  let stored={};try{stored=JSON.parse(localStorage.getItem(GS_PREFS_KEY)||'{}')||{}}catch{}
  const a=GS.cfg.presentation.divine.looks;
- GS.prefs={version:1,volume:Number.isFinite(stored.volume)?cl(stored.volume,0,1):.7,reduced:stored.reduced===true,look:a.includes(stored.look)?stored.look:GS.cfg.presentation.defaultLook,pick:Number.isInteger(stored.pick)&&roster[stored.pick]?stored.pick:0,play:['cpu','local','online'].includes(stored.play)?stored.play:null};
+ GS.prefs={version:1,volume:Number.isFinite(stored.volume)?cl(stored.volume,0,1):.7,reduced:stored.reduced===true,stereo:stored.stereo===true,look:a.includes(stored.look)?stored.look:GS.cfg.presentation.defaultLook,pick:Number.isInteger(stored.pick)&&roster[stored.pick]?stored.pick:0,play:['cpu','local','online'].includes(stored.play)?stored.play:null};
  GS.playMode=GS.prefs.play;GS.look=GS.prefs.look;pick=GS.prefs.pick;
 }
 function gsSavePrefs(delta){
@@ -309,21 +311,27 @@ function gsMiniature(id){
  finally{g=previous;}
  const url=p.toDataURL();GS.miniatures.set(id,url);return url;
 }
+function gsGearIcon(){return '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><path stroke-linejoin="round" d="m10 3-1 3-2 1-3-1-2 3 2 2v2l-2 2 2 3 3-1 2 1 1 3h4l1-3 2-1 3 1 2-3-2-2v-2l2-2-2-3-3 1-2-1-1-3z"/><circle cx="12" cy="12" r="3"/></svg>';}
+function gsGroundGlow(id,x,y,w,h,power=1){
+ const art=GS.glowTextures?.[id];if(!art||power<=0)return;
+ g.save();g.globalAlpha*=power;g.globalCompositeOperation='screen';
+ g.drawImage(art,x-w*.5,y-h*.5,w,h);g.restore();
+}
 function gsHome(){
- gsLoadPrefs();if(net)disconnect();gsCloseOverlay();local=gsMode()==='local';
+ gsLoadPrefs();if(net)disconnect();gsCloseOverlay();local=gsMode()==='local';GS.lobbyFrame=null;
  stage=arena+1;GS.selectSide=0;GS.localReady=null;GS.rail=null;const cold=GS.opening===undefined;GS.opening??=performance.now();
  screen('home','','');panel.setAttribute('aria-label','Choose your fighter');
  const picker=document.createElement('div');picker.className='gs-picker';
- const title=document.createElement('h2');title.textContent='Choose your fighter';
- const row=document.createElement('div');row.className='gs-roster';row.setAttribute('role','group');row.setAttribute('aria-label','Fighters');
+ const title=document.createElement('h2');title.setAttribute('aria-live','polite');
+ const row=document.createElement('div');row.className='gs-carousel';row.setAttribute('role','group');row.setAttribute('aria-label','Choose your fighter');
  const selected=document.createElement('div');selected.className='gs-selected';
- const name=document.createElement('p');name.className='gs-selected-name';name.setAttribute('aria-live','polite');
  const detail=document.createElement('small');
  const actions=document.createElement('div');actions.className='gs-actions';
  const more=document.createElement('div');more.className='gs-tools';more.hidden=true;
- const start=button('Play',gsPlay,'gold');
+ const start=button('FIGHT',gsPlay,'gold gs-fight');
  const cue=document.createElement('small');cue.className='gs-play-cue';
- const options=button('Settings',()=>{more.hidden=!more.hidden;options.setAttribute('aria-expanded',String(!more.hidden));if(!more.hidden)more.querySelector('input')?.focus({preventScroll:true});},'opt');
+ const options=button(gsGearIcon(),()=>{more.hidden=!more.hidden;options.setAttribute('aria-expanded',String(!more.hidden));if(!more.hidden)more.querySelector('input')?.focus({preventScroll:true});},'gs-settings-gear');
+ options.setAttribute('aria-label','Settings');options.title='Settings';
  const setup=document.createElement('div');setup.className='gs-match-setup';setup.hidden=true;
  const customize=button('Match setup',()=>{setup.hidden=!setup.hidden;customize.setAttribute('aria-expanded',String(!setup.hidden));},'opt');customize.setAttribute('aria-expanded','false');
  gsAudioUI(more);
@@ -332,10 +340,9 @@ function gsHome(){
  function current(){return GS.selectSide?rival:pick;}
  function update(){
   const o=roster[current()];
-  name.textContent=o.name;selected.style.setProperty('--fighter',o.col);
+  title.textContent=o.name;title.style.setProperty('--fighter',o.col);selected.style.setProperty('--fighter',o.col);
   detail.textContent=o.role+' · '+o.skill;
-  title.textContent=GS.selectSide?(local?'Choose Player 2':'Choose computer rival'):'Choose your fighter';
-  row.querySelectorAll('button').forEach((b,id)=>b.setAttribute('aria-pressed',String(id===current())));
+  row.setAttribute('aria-label',GS.selectSide?(local?'Choose Player 2':'Choose computer rival'):'Choose your fighter');
   meta.forEach(([b,label,value])=>{b.textContent=label+': '+value();b.hidden=!local&&b.dataset.local==='yes';});
  }
  function select(id,dir=0){
@@ -343,30 +350,32 @@ function gsHome(){
    gsRailTarget(id,dir);
    if(GS.selectSide)rival=id;else{pick=id;gsSavePrefs({pick:id});}
   }
-  update();row.children[id].scrollIntoView({block:'nearest',inline:'center',behavior:gsReduced()?'instant':'smooth'});
+  update();
  }
- roster.forEach(o=>{
-  const b=button('',()=>select(o.id));b.setAttribute('aria-label',o.name);b.style.setProperty('--fighter',o.col);
-  b.spin=dir=>{const id=(o.id+dir+roster.length)%roster.length;select(id,dir);row.children[id].focus({preventScroll:true});};
-  b.addEventListener('keydown',e=>{if(e.key==='Home'||e.key==='End'){e.preventDefault();e.stopPropagation();const id=e.key==='Home'?0:roster.length-1;select(id);row.children[id].focus({preventScroll:true});}});
-  const art=document.createElement('img');art.alt='';art.src=gsMiniature(o.id);
-  b.append(art,document.createTextNode(o.name));row.append(b);
+ const step=d=>select((current()+d+roster.length)%roster.length,d);
+ const previous=button('‹',()=>step(-1),'gs-arrow'),next=button('›',()=>step(1),'gs-arrow');
+ previous.setAttribute('aria-label','Previous fighter');next.setAttribute('aria-label','Next fighter');
+ previous.spin=next.spin=step;
+ row.addEventListener('keydown',e=>{
+  if(e.key==='Home'||e.key==='End'){e.preventDefault();e.stopPropagation();select(e.key==='Home'?0:roster.length-1);}
  });
+ row.append(previous,title,next);
  function control(label,value,go,onlyLocal=false,global=false){
   const b=button('',()=>b.spin(1),'opt');b.spin=d=>{go(d);update();};
   if(onlyLocal)b.dataset.local='yes';meta.push([b,label,value]);(global?more:setup).append(b);
  }
  control('Play mode',()=>({local:'Local duel',cpu:'Computer duel',online:'Online duel'})[gsMode()],d=>{const modes=['cpu','local','online'];GS.playMode=modes[(modes.indexOf(gsMode())+d+modes.length)%modes.length];gsSavePrefs({play:GS.playMode});local=GS.playMode==='local';GS.selectSide=0;GS.rail=null;gsPlayCue();},false,true);
- control('Wheel',()=>GS.selectSide?(local?'Player 2':'Computer'):'Player 1',()=>{GS.selectSide=1-GS.selectSide;GS.rail=null;row.children[current()].focus({preventScroll:true});});
+ control('Wheel',()=>GS.selectSide?(local?'Player 2':'Computer'):'Player 1',()=>{GS.selectSide=1-GS.selectSide;GS.rail=null;previous.focus({preventScroll:true});});
  control('Arena',()=>arenas[arena],d=>{arena=(arena+d+arenas.length)%arenas.length;stage=arena+1;});
  control('Upgrades',()=>full?'Full builds':'Draft each round',()=>{full=!full;});
  control('Loadout',()=>String(build[GS.selectSide]+1),d=>{build[GS.selectSide]=(build[GS.selectSide]+d+3)%3;});
  control('First controller',()=>swapPad?'Player 2':'Player 1',()=>{swapPad=!swapPad;},true);
+ if(GS.toon?.stereo)control('Stereo',()=>GS.prefs.stereo?'Side by side':'Off',()=>gsSavePrefs({stereo:!GS.prefs.stereo}),false,true);
  control('Visuals',()=>GS.cfg.presentation.divine.labels[GS.look],d=>{const a=GS.cfg.presentation.divine.looks;GS.look=a[(a.indexOf(GS.look)+d+a.length)%a.length];gsSavePrefs({look:GS.look});},false,true);
  const how=button('Controls',()=>manualBook(()=>home()),'opt');more.append(customize,setup,how);
- actions.append(start,options);picker.append(title,row);selected.append(name,detail,actions,cue,more);panel.append(picker,selected);
+ actions.append(start);picker.append(row);selected.append(detail,actions,cue,more);panel.append(picker,selected,options);
  if(cold&&!gsReduced()){const options={duration:GS.cfg.presentation.cinematic.openingMs,easing:'ease-out'};picker.animate([{opacity:0},{opacity:1}],options);selected.animate([{opacity:0},{opacity:1}],options);}
- gsCapability();gsPlayCue();update();row.children[pick].focus({preventScroll:true});
+ gsCapability();gsPlayCue();update();previous.focus({preventScroll:true});
 }
 function gsReduced(){return GS.motion.matches||!!GS.prefs?.reduced}
 function gsRailAt(now=performance.now()){
@@ -384,19 +393,23 @@ function gsRailTarget(id,dir){
 function gsLineup(w,h,selected=GS.selectSide?rival:pick){
  const n=roster.length,now=performance.now(), v=Math.min(w,h), cam=GS.rail?gsRailAt(now):selected;
  const cx=w*.5, floor=h*(h>w?.68:.766), spread=v*(h>w?.34:.235);
- const artists=roster.map(o=>{
-  const j=o.id+n*Math.round((cam-o.id)/n),dif=j-cam;
-  return {id:o.id,dif,depth:Math.min(1,Math.abs(dif)/4.1)};
- }).sort((a,b)=>b.depth-a.depth);
+ const center=selected,artists=[-1,1,0].map(offset=>{
+  const id=(center+offset+n)%n,j=id+n*Math.round((cam-id)/n),dif=cl(j-cam,-2.05,2.05);
+  return {id,dif,depth:Math.min(.72,Math.abs(dif)*.66),main:offset===0};
+ });
+ GS.lobbyDraws=artists.length;
  g.save();
+ if(!gsToonLobby(w,h)){
  g.fillStyle='#14162eea';g.strokeStyle='#d7b97988';g.lineWidth=1.4;
  g.beginPath();g.ellipse(cx,floor+6,Math.min(w*.65,v*1.35),v*.09,0,0,T);g.fill();g.stroke();
- g.strokeStyle='#a98e5f44';g.beginPath();g.ellipse(cx,floor+10,Math.min(w*.58,v*1.22),v*.055,0,0,T);g.stroke();
- const size=v*(GS.look==='classic'?.00187:GS.look==='pixel'?.00272:.00385);
+ g.strokeStyle='#a98e5f44';g.beginPath();g.ellipse(cx,floor+10,Math.min(w*.58,v*1.22),v*.055,0,0,T);g.stroke();}
+ const artWidth=v*(h>w?.57:.56);
  for(const p of artists){
-  const x=cx+spread*p.dif*(1-.20*p.depth),y=floor-v*.095*p.depth;
-  if(x<-v*.21||x>w+v*.21)continue;
-  g.save();g.globalAlpha=1-.72*p.depth;knight(x,y,size*(1-.51*p.depth),p.id,'idle');g.restore();
+  const x=cx+spread*1.28*p.dif,y=floor-v*.083*p.depth,z=artWidth*(1-.38*p.depth);
+  gsGroundGlow(p.id,x,y+2,z*.53,z*.15,p.main?.85:.33);
+  g.save();g.globalAlpha=p.main?1:.60+.16*(1-p.depth);
+  g.drawImage(gsLobbyPoster(p.id,GS.look,p.main),x-z*.5,y-z*(352/384),z,z);
+  g.restore();
  }
  g.restore();
 }
@@ -416,14 +429,17 @@ function gsBeat(state,title,body){
  el.append(h,s);panel.append(el);return el;
 }
 function gsCapability(){
- if(GS.service!==undefined)return;
- GS.service=false;
- if(location.protocol==='file:')return;
- fetch(GS.cfg.matchmaking.queuePath,{cache:'no-store',signal:AbortSignal.timeout(1800)}).then(async r=>{
-  if(!r.ok||!(r.headers.get('content-type')||'').includes('json'))return;
-  const v=await r.json();GS.service=v.protocol===GS.cfg.matchmaking.protocol&&v.rules===GS.cfg.matchmaking.rules&&v.peerPath===GS.cfg.matchmaking.peerPath;
-  if(mode==='home')gsPlayCue();
- }).catch(()=>{});
+ if(GS.service!==undefined||GS.serviceProbe)return;
+ if(location.protocol==='file:'){GS.service=false;return;}
+ GS.serviceProbe=(async()=>{
+  for(let attempt=0;attempt<2;attempt++){
+   try{
+    const r=await fetch(GS.cfg.matchmaking.queuePath,{cache:'no-store',signal:AbortSignal.timeout(4000)});
+    if(!r.ok||!(r.headers.get('content-type')||'').includes('json'))return false;
+    const v=await r.json();return v.protocol===GS.cfg.matchmaking.protocol&&v.rules===GS.cfg.matchmaking.rules&&v.peerPath===GS.cfg.matchmaking.peerPath;
+   }catch{if(attempt===1)return false;}
+  }
+ })().then(result=>{GS.service=result;if(mode==='home')gsPlayCue();}).finally(()=>GS.serviceProbe=null);
 }
 function gsMode(){return GS.playMode||(GS.service?'online':'cpu')}
 function gsPlayCue(){
@@ -560,8 +576,7 @@ function gsRitual(w,h){
  const W=1280,H=720, stageMap=gsStageTiles(e.arena);
  gsDivineBackdrop(W,H);
  if(air)gsFlightLayers(W,H,(performance.now()-e.at)/1000,.88);
- else if(GS.look==='classic'){g.drawImage(back[e.arena],0,0);}
- else gsPlatforms(stageMap);
+ else if(!gsToonArena(stageMap)){if(GS.look==='classic')g.drawImage(back[e.arena],0,0);else gsPlatforms(stageMap);}
  const floor=stageMap[0].a[2],span=GS.cfg.presentation.cinematic.landingSpan, smooth=u=>u*u*(3-2*u);
  let gap=span,y=floor,airStretch=0,dust=0,glint=0;
  if(phase==='approach'){gap=span+(740-span)*(1-smooth(p));y=392+12*smooth(p);airStretch=.24*(1-p);}
@@ -572,7 +587,7 @@ function gsRitual(w,h){
  for(const i of [0,1]){
   const facing=i?-1:1,x=640-facing*gap,id=e.ids[i];
   if(!air){
-   let dy=Math.max(0,floor-y);
+   let dy=Math.max(0,floor-y);if(dy<34)gsGroundGlow(id,x,floor+2,122,25,.63*(1-dy/34));
    g.save();g.globalAlpha=.34*Math.max(.16,1-dy/200);g.fillStyle='#090819';g.beginPath();g.ellipse(x,floor+1,29+dy*.09,5,0,0,T);g.fill();g.restore();
   }
   g.save();g.translate(x,y);g.scale(facing,1);g.rotate(airStretch);
@@ -633,7 +648,7 @@ function gsConfirmSeat(i){
   if(GS.localReady[i])return;GS.localReady[i]=true;
  }else{
   if(ready)return;ready=true;
-  if(GS.entrance.kind==='online')send({t:'ready',phase:'intro',match:GS.entrance.match,r:matchNo+1});
+  if(GS.entrance.kind==='online'){gsNexusConsent(seat);send({t:'ready',phase:'intro',match:GS.entrance.match,r:matchNo+1});}
  }
  const b=panel.querySelector('[data-ready-seat="'+i+'"]');
  if(b){b.disabled=true;b.textContent='Ready ✓';}
@@ -648,7 +663,7 @@ function gsRematch(){
 }
 function gsIntroReady(o){
  if(!GS.flow||o.phase!=='intro'||o.match!==GS.flow.pair?.match||o.r!==matchNo+1||!['linked','cinematic','standoff'].includes(mode))return;
- them=true;if(mode==='standoff')gsReadyStatus();
+ them=true;gsNexusConsent(1-seat);if(mode==='standoff')gsReadyStatus();
 }
 function gsStandoff(){
  const kind=GS.entrance.kind;
@@ -662,6 +677,12 @@ function gsStandoff(){
 }
 
 function scene(w,h){
+ if(mode==='home'){
+  const now=performance.now(),still=gsReduced()||((!GS.rail||now-GS.rail.at>GS.cfg.presentation.cinematic.cameraMs)&&now-GS.opening>GS.cfg.presentation.cinematic.openingMs);
+  const stamp=[w,h,c.width,c.height,c.dataset.sizeEpoch,stage,GS.look,GS.selectSide?rival:pick].join('/');
+  if(still&&GS.lobbyFrame===stamp){GS.lobbyIdleSkips=(GS.lobbyIdleSkips||0)+1;return;}
+  GS.lobbyFrame=still?stamp:null;GS.lobbyPaints=(GS.lobbyPaints||0)+1;
+ }
  if(['cinematic','standoff','release'].includes(mode))return gsRitual(w,h);
  if(['home','search','linked'].includes(mode)){
   if(GS.look==='pixel')gsBackdrop(w,h);else gsDivineBackdrop(w,h);
@@ -689,7 +710,7 @@ function scene(w,h){
   }
   return;
  }
- gsPlatforms();paintSeal();paintArts();
+ if(!gsToonArena(tiles))gsPlatforms();paintSeal();paintArts();
  for(const p of duo)gsContact(p);
  for(const p of [E,P]){
   const col=spec(p).col, pose=p.stun>0?'hurt':p.anim>0?'attack':p.duck?'crouch':!p.ground?'air':Math.abs(p.vx)>120&&Math.floor(t*11)%2?'advance':'idle';
@@ -730,12 +751,18 @@ function gsStatus(s){const e=document.getElementById('status');if(e)e.textConten
 function gsSearchScreen(state,title,body){
  gsBeat(state,title,body).append(button('Cancel',leave,'opt'));nav();
 }
+function gsPeerAttempt(flow){
+ const pc=flow.channel?.peerConnection;if(!pc)return;
+ const side=d=>({type:d?.type||null,candidates:d?.sdp?.split('\n').filter(l=>l.startsWith('a=candidate:')).length||0});
+ GS.lastIce={local:side(pc.localDescription),remote:side(pc.remoteDescription),ice:pc.iceConnectionState};
+}
 function gsCancelFlow(){
  const o=GS.flow,own=GS.sideChoice;GS.flow=null;GS.sideChoice=null;if(own)pick=own.fighter;
+ if(o?.channel)gsPeerAttempt(o);if(o?.nexus&&o.nexus.phase!=='closed'){if(net&&['ready','syncing'].includes(o.nexus.phase))gsNexusPhase(o,'connection-lost');gsNexusPhase(o,'closed');}
  clearTimeout(GS.reveal);GS.reveal=0;GS.localReady=null;GS.cine=null;GS.entrance=null;
  if(!o)return;
  o.dead=true;clearInterval(o.poll);clearTimeout(o.deadline);clearTimeout(o.fallback);o.abort.abort();if(o.socket?.readyState<2)o.socket.close();
- if(o.ticket)gsQueue(o,'cancel').catch(()=>{});
+ o.transport?.dispose();if(o.ticket)gsQueue(o,'cancel').catch(()=>{});
 }
 async function gsQueue(o,action){
  const json=action==='join'?{action,attempt:o.key,peer:o.peerId,rules:GS.cfg.matchmaking.rules,protocol:GS.cfg.matchmaking.protocol,queue:GS.cfg.matchmaking.pairQueue}: {action,ticket:o.ticket};
@@ -747,6 +774,7 @@ function gsNonce(){return Array.from(crypto.getRandomValues(new Uint8Array(12)),
 function online(){
  const fighter=pick,loadout=build[0];disconnect();
  const o=GS.flow={token:attempt,start:performance.now(),key:gsNonce(),abort:new AbortController(),ticket:null,role:null,pair:null,channel:null,pending:false,dead:false};
+ o.nexus=NexusNet.createSessionRecord();gsNexusPhase(o,'creating');
  GS.sideChoice={fighter,loadout};gsStartTransit(fighter);
  gsSearchScreen('search','','Looking for an opponent');
  const valid=()=>GS.flow===o&&attempt===o.token&&!o.dead;
@@ -763,7 +791,7 @@ function online(){
    try{
     o.peerId=id;const t=await gsQueue(o,'join');
     if(!valid()){if(t.ticket){o.ticket=t.ticket;gsQueue(o,'cancel').catch(()=>{})}return}
-    o.ticket=t.ticket;await gsPoll(o);if(valid()&&!o.pair)o.poll=setInterval(()=>gsPoll(o),GS.cfg.matchmaking.pollMs);
+    o.ticket=t.ticket;gsNexusPhase(o,'waiting',{localPeerId:id});await gsPoll(o);if(valid()&&!o.pair)o.poll=setInterval(()=>gsPoll(o),GS.cfg.matchmaking.pollMs);
    }catch(e){if(e.name!=='AbortError')reject(e.message)}
   });
   p.on('connection',c=>{
@@ -785,7 +813,7 @@ async function gsPoll(o){
   if(p.state==='waiting'){const secs=Math.floor((performance.now()-o.start)/1000);gsStatus('Looking for an opponent · '+secs+'s');return}
   if(p.state!=='paired')return fail('The opponent left before joining. Search again.');
   const hex=/^[a-f0-9]{24,64}$/; if(!hex.test(p.match)||!hex.test(p.proof)||typeof p.other!=='string'||![0,1].includes(p.role))return fail('Could not verify the match reservation.');
-  o.pair=p;seat=p.role;clearInterval(o.poll);clearTimeout(o.deadline);
+  o.pair=p;gsNexusPhase(o,'connecting',{sessionId:p.match,peers:{[o.peerId]:{role:p.role},[p.other]:{role:1-p.role}}});seat=p.role;clearInterval(o.poll);clearTimeout(o.deadline);
   if(seat){rival=GS.sideChoice.fighter;build[1]=GS.sideChoice.loadout}else{pick=GS.sideChoice.fighter;build[0]=GS.sideChoice.loadout}
   gsStatus('Connecting to opponent…');
   if(o.relayPath)o.fallback=setTimeout(()=>gsUseRelay(o),GS.cfg.matchmaking.fallbackMs);
@@ -805,11 +833,9 @@ function gsAttach(o,cn){
   if(!owned()||o.onRelay||!v||typeof v!=='object'||Array.isArray(v)||typeof v.t!=='string')return;
   if(!intro){
    if(v.t!=='attach'||v.role!==1-seat||v.version!==GS.cfg.matchmaking.protocol||v.match!==p.match||v.proof!==p.proof)return fail('Could not verify the opponent.');
-   intro=true;primer();clearTimeout(o.deadline);connected({send:x=>cn.send(x),close:()=>cn.close()},o.token);return;
+   intro=true;primer();clearTimeout(o.deadline);connected(gsNexusTransport(o,{send:x=>cn.send(x),close:()=>cn.close()},'peerjs-webrtc'),o.token);return;
   }
-  const allowed=['ping','pong','hello','select','ready','intro-go','gift','pause','resume','frame','check'];
-  if(!allowed.includes(v.t)||JSON.stringify(v).length>4096)return;
-  receive(v,o.token);
+  gsNexusDispatch(o,v);
  });
  cn.on('open',primer);if(cn.open)primer();
  cn.on('close',()=>{if(!owned()||o.onRelay)return;if(net)lost(o.token);else if(o.relayPath)gsUseRelay(o);else fail('Opponent left before joining. Search again.')});
@@ -820,7 +846,7 @@ async function gsUseRelay(o){
  o.onRelay=true;clearTimeout(o.fallback);
  try{
   await gsQueue(o,'relay');if(GS.flow!==o||net)return;
-  const former=o.channel;o.channel=null;former?.close();
+  gsPeerAttempt(o);const former=o.channel;o.channel=null;former?.close();
   const dest=new URL(o.relayPath,location.href);dest.protocol=location.protocol==='https:'?'wss:':'ws:';
   const s=o.socket=new WebSocket(dest), active=()=>GS.flow===o&&attempt===o.token;
   gsStatus('Connecting through match relay…');
@@ -829,9 +855,9 @@ async function gsUseRelay(o){
    if(!active()||typeof e.data!=='string'||e.data.length>GS.cfg.matchmaking.relayBytes)return;
    let v;try{v=JSON.parse(e.data)}catch{return}
    if(v.t==='relay-ready'&&!net){
-     clearTimeout(o.deadline);connected({send:x=>{if(s.readyState===1&&s.bufferedAmount<262144)s.send(JSON.stringify(x))},close:()=>s.close()},o.token);return;
+     clearTimeout(o.deadline);connected(gsNexusTransport(o,{send:x=>{if(s.readyState===1&&s.bufferedAmount<262144)s.send(JSON.stringify(x))},close:()=>s.close()},'local-relay'),o.token);return;
    }
-   if(net&&['ping','pong','hello','select','ready','intro-go','gift','pause','resume','frame','check'].includes(v.t))receive(v,o.token);
+   if(net)gsNexusDispatch(o,v);
   };
   s.onclose=()=>{if(active()){if(net)lost(o.token);else fail('Opponent left while connecting. Search again.')}};
   s.onerror=()=>{if(active()&&!net)fail('Direct and relay connections were unavailable.')};
@@ -840,7 +866,7 @@ async function gsUseRelay(o){
 function gsConnecting(){gsSearchScreen('linked','Connecting','Confirming fighters and rules…')}
 function gsAcceptSetup(o){
  if(o.t!=='hello'||!GS.flow||!net||GS.flow.setup)return;
- const f=GS.flow,token=attempt;f.setup=true;stage=arena+1;
+ const f=GS.flow,token=attempt;if(f.nexus.phase!=='syncing')return;gsNexusPhase(f,'ready');f.setup=true;stage=arena+1;
  const wait=Math.max(0,gsIntroTime()-(performance.now()-f.start));
  GS.reveal=setTimeout(()=>{GS.reveal=0;if(f===GS.flow&&token===attempt&&net&&mode==='linked')gsReveal();},wait);
 }

@@ -1,0 +1,20 @@
+import fs from 'node:fs';
+import path from 'node:path';
+const [source, dest]=process.argv.slice(2);
+if(!source||!dest)throw Error('Usage: node tools/package-nimble.mjs index.html <empty-output-directory>');
+let html=fs.readFileSync(source,'utf8');
+const one=(before,after)=>{const a=html.indexOf(before);if(a<0||html.indexOf(before,a+before.length)>=0)throw Error('Packaging anchor invalid: '+before);html=html.replace(before,after);};
+const span=(before,after,replacement)=>{const a=html.indexOf(before), b=html.indexOf(after,a+before.length);if(a<0||b<=a)throw Error('Packaging block invalid: '+before);html=html.slice(0,a)+replacement+html.slice(b);};
+one('<title>GodStar</title>','<meta name="nimble-loaded" content="manual"><title>GodStar</title>');
+// No network dependency in the standalone storefront build. Retain the same combat, AI and local 2P.
+span('<script>/* PeerJS 1.5.4','<script>/* NexusEngine Network Domain','');
+span('function gsCapability(){','function gsMode(){','function gsCapability(){GS.service=false;}\n');
+span('async function gsQueue(o,action){','function gsConnecting(){','function online(){GS.playMode="cpu";gsSavePrefs({play:"cpu"});gsPlay();}\n');
+one("['cpu','local','online'].includes(stored.play)","['cpu','local'].includes(stored.play)");
+one("const modes=['cpu','local','online']","const modes=['cpu','local']");
+one("o.transport?.dispose();if(o.ticket)gsQueue(o,'cancel').catch(()=>{});","o.transport?.dispose();");
+one("const end=()=>{curtain.remove();};","const end=()=>{if(!curtain.isConnected)return;curtain.remove();if(window.parent!==window)window.parent.postMessage({type:'nimble-loaded'},'*');};");
+if(/\b(?:fetch\s*\(|new\s+WebSocket|new\s+Peer\()/.test(html))throw Error('Network dependency remained in the storefront output');
+if(Buffer.byteLength(html)>4*1024*1024)throw Error('Nimble Fox index.html exceeds 4 MiB');
+fs.mkdirSync(dest,{recursive:true});fs.writeFileSync(path.join(dest,'index.html'),html);
+console.log('Nimble Fox local build',Buffer.byteLength(html),'bytes');

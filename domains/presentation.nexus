@@ -86,6 +86,41 @@
         0.41
       ],
       "landingSpan": 154
+    },
+    "warmLighting": {
+      "texture": [
+        384,
+        240
+      ],
+      "strength": 0.62,
+      "revealMs": 410,
+      "arenas": [
+        [
+          1.0,
+          0.7,
+          0.36
+        ],
+        [
+          0.54,
+          0.82,
+          1.0
+        ],
+        [
+          1.0,
+          0.48,
+          0.29
+        ]
+      ]
+    },
+    "toon": {
+      "mesh": "assets/toon/stages.mesh.json",
+      "sourceSha256": "e5144e72a750b40c6bd878b0aa97f605d59b9fdb81944ec78a322dc1daae35e3",
+      "texture": [
+        896,
+        504
+      ],
+      "eyeSeparation": 0.038,
+      "visualOnly": true
     }
   }
 }

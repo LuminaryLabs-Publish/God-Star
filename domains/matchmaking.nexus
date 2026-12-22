@@ -18,7 +18,7 @@
     "config": "apply.config"
   },
   "config": {
-    "protocol": 6,
+    "protocol": 7,
     "rules": "simple-2026-12-c829dce3",
     "queuePath": "/api/match",
     "pollMs": 550,
@@ -33,6 +33,7 @@
     "heartbeatGraceMs": 22000,
     "fallbackMs": 3400,
     "relayPath": "/duel-relay",
-    "relayBytes": 4096
+    "relayBytes": 4096,
+    "nexusBoundary": "n:network:multiplayer:session+replication"
   }
 }

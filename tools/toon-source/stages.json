@@ -1,0 +1,9 @@
+{
+  "world": [1280, 720],
+  "arenas": [
+    {"id":"Sun Court","key":"sun-court","tiles":[[160,1120,560],[285,530,402],[750,995,402]],"stone":"736078","dark":"2d2946","trim":"e9ad6a","haze":"4e3a58"},
+    {"id":"Azure Spire","key":"azure-spire","tiles":[[110,1170,565],[490,790,410],[155,365,305],[915,1125,305]],"stone":"456182","dark":"202841","trim":"9dd5e5","haze":"34425d"},
+    {"id":"Blood Gate","key":"blood-gate","tiles":[[220,1060,560],[140,380,430],[900,1140,430],[520,760,300]],"stone":"77505d","dark":"362338","trim":"ee986f","haze":"542d47"}
+  ],
+  "lobby":{"id":"Dais of the Paragons","key":"lobby","stone":"485478","dark":"252942","trim":"eac68a","haze":"41465f"}
+}

@@ -17,7 +17,7 @@ app.disable('x-powered-by');
 app.use(cfg.peerPath,peers);
 const queue=makeQueue(cfg,{live:id=>live.has(id)});
 app.use((req,res,next)=>{res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');next()});
-app.get(cfg.queuePath,(req,res)=>res.json({rules:cfg.rules,protocol:cfg.protocol,peerPath:cfg.peerPath,relayPath:cfg.relayPath,iceServers:[]}));
+app.get(cfg.queuePath,(req,res)=>res.json({rules:cfg.rules,protocol:cfg.protocol,peerPath:cfg.peerPath,relayPath:process.env.GODSTAR_LOCAL_NO_RELAY==='1'?null:cfg.relayPath,iceServers:[]}));
 app.post(cfg.queuePath,express.json({limit:'2kb',strict:true}),(req,res)=>{
  const origin=req.get('origin');
  if(origin){let host; try{host=new URL(origin).host;}catch{} if(!host||host!==req.get('host'))return res.status(403).json({error:'origin'});}
