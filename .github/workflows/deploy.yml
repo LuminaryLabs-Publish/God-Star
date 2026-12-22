@@ -1,0 +1,63 @@
+name: Deploy GodStar to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Check out GodStar
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check out pinned Nexus Engine
+        uses: actions/checkout@v4
+        with:
+          repository: LuminaryLabs-Dev/NexusEngine
+          ref: 2b3e3f85bf61306cba5ce73358c48ad7564c842c
+          path: .build-deps/NexusEngine
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install locked build dependencies
+        run: npm ci --prefix tools --omit=dev --ignore-scripts
+      - name: Build the single HTML release
+        env:
+          NEXUS_ENGINE: ${{ github.workspace }}/.build-deps/NexusEngine
+          GODSTAR_ARTIFACTS: ${{ runner.temp }}/godstar-build
+        run: |
+          node tools/build.mjs
+          install -D -m 644 index.html "$RUNNER_TEMP/godstar-pages/index.html"
+      - name: Upload the Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/godstar-pages
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: publish
+        uses: actions/deploy-pages@v4
