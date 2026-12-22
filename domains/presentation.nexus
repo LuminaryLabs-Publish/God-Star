@@ -52,6 +52,40 @@
       "skyHeight": 540,
       "sparkLimit": 24,
       "murmur": 0.15
+    },
+    "duelIntro": {
+      "searchMinimumMs": 2050,
+      "leapMs": 710,
+      "opponentRevealMs": 1450,
+      "saluteMs": 800,
+      "contactFraction": 0.48,
+      "rosterEaseMs": 300,
+      "clangFrequencies": [
+        365,
+        623,
+        901,
+        1471,
+        2197
+      ]
+    },
+    "cinematic": {
+      "openingMs": 490,
+      "cameraMs": 360,
+      "launchMs": 530,
+      "blackMs": 220,
+      "minimumFlightMs": 710,
+      "approachMs": 590,
+      "clashHoldMs": 180,
+      "descentMs": 690,
+      "landingMs": 330,
+      "releaseMs": 380,
+      "reducedMs": 160,
+      "parallax": [
+        0.022,
+        0.14,
+        0.41
+      ],
+      "landingSpan": 154
     }
   }
 }

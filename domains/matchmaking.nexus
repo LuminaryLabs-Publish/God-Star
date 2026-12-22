@@ -18,7 +18,7 @@
     "config": "apply.config"
   },
   "config": {
-    "protocol": 4,
+    "protocol": 6,
     "rules": "simple-2026-12-c829dce3",
     "queuePath": "/api/match",
     "pollMs": 550,
